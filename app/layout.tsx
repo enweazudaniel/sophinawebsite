@@ -3,6 +3,7 @@ import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
+import { WhatsAppButton } from "@/components/whatsapp-button"
 import { getContent } from "@/lib/site-data"
 import { menuFrom } from "@/lib/content"
 import type { Metadata } from "next"
@@ -73,6 +74,7 @@ export default async function RootLayout({
           <SiteHeader logo={c("logo")} menu={menuFrom(c)} />
           <main>{children}</main>
           <SiteFooter />
+          <WhatsAppButton number={c("whatsapp")} />
         </ThemeProvider>
       </body>
     </html>

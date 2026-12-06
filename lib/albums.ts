@@ -1,6 +1,7 @@
 // The photo albums of the website. The bot (/albums) and the pages use the same names.
 export const ALBUMS: { slug: string; label: string }[] = [
   { slug: "home-hero", label: "Home page slideshow" },
+  { slug: "global-classroom", label: "Global Classroom" },
   { slug: "colour-day", label: "Colour Day" },
   { slug: "graduation", label: "Graduation" },
   { slug: "sports", label: "Sports" },

@@ -70,3 +70,19 @@ In Supabase SQL Editor run `supabase/site_ticker.sql` once.
 | See / remove what is planned | `/tickerlist` then `/tickerdelete 3` |
 
 When no planned message is active, the website shows the one set with `/ticker`. `/ticker off` hides the bar completely.
+
+### Testimonials, school calendar, Global Classroom, WhatsApp, application alerts
+In Supabase SQL Editor run `supabase/site_extras.sql` once.
+
+| You want to... | Send |
+|---|---|
+| Add a testimonial | `/testimonial Mrs. Okafor, Parent \| The teachers really care.` |
+| See / remove testimonials | `/testimonials` then `/deletetestimonial 3` |
+| Add a date | `/event 2027-01-11 \| Second Term begins` or `/event 2027-02-15 2027-02-19 \| Mid-term break` |
+| See / remove dates | `/events` then `/deleteevent 3` |
+| Add Global Classroom photos | `/album global-classroom`, send photos, `/done` |
+| Change the WhatsApp number | `/set whatsapp 2348073235709` |
+| Change the school hours | `/set hours-1 ...` and `/set hours-2 ...` |
+
+The testimonials, calendar and Global Classroom sections stay hidden until you add something to them.
+Each application form also sends a Telegram message to everyone in `ADMIN_TELEGRAM_IDS`.

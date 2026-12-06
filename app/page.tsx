@@ -5,7 +5,7 @@ import { ImageSlider } from "@/components/image-slider"
 import { ScrollingAnnouncement } from "@/components/scrolling-announcement"
 import { PenTool, BookOpen, Award } from "lucide-react"
 import { SchoolMap } from "@/components/school-map"
-import { getAlbums, getNews, getContent, getScheduledTicker, formatPostDate } from "@/lib/site-data"
+import { getAlbums, getNews, getContent, getScheduledTicker, getTestimonials, getEvents, formatPostDate, formatRange } from "@/lib/site-data"
 import { menuFrom } from "@/lib/content"
 
 // The page refreshes itself every minute, so news and photos posted by the Telegram bot appear quickly
@@ -55,17 +55,19 @@ const staticNews: { title: string; date: string; image?: string; description: st
 const portalIcons = [PenTool, BookOpen, Award]
 
 export default async function HomePage() {
-  const [liveNews, albums, c, scheduledTicker] = await Promise.all([getNews(6), getAlbums(), getContent(), getScheduledTicker()])
+  const [liveNews, albums, c, scheduledTicker, testimonials, events] = await Promise.all([getNews(6), getAlbums(), getContent(), getScheduledTicker(), getTestimonials(6), getEvents(8)])
+  const globalPhotos = (albums?.["global-classroom"] ?? []).slice(0, 6)
   const tickerText = scheduledTicker ?? c("ticker")
   const portals = menuFrom(c).portals.map((p, i) => ({ ...p, Icon: portalIcons[i] }))
   const newsItems = liveNews
     ? liveNews.map((n) => ({
+        id: n.id as number | undefined,
         title: n.title,
         date: formatPostDate(n.posted_at),
         image: n.image_url || undefined,
         description: n.body,
       }))
-    : staticNews
+    : staticNews.map((n) => ({ ...n, id: undefined as number | undefined }))
   const heroSlides = albums?.["home-hero"]?.length
     ? albums["home-hero"].map((url) => ({ url, alt: "Sophina School" }))
     : slides
@@ -80,6 +82,18 @@ export default async function HomePage() {
         title={c("home-title")}
         subtitle={c("home-subtitle")}
       />
+
+      {/* Quick facts */}
+      <section className="container-premium -mt-8 relative z-10 pb-4">
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="card-premium text-center">
+              <p className="text-3xl font-bold text-primary">{c(`fact${n}-value`)}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{c(`fact${n}-label`)}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* Welcome Section */}
       <section className="section-padding container-premium">
@@ -198,24 +212,101 @@ export default async function HomePage() {
           </p>
         </div>
         <div className="grid gap-6 max-w-4xl mx-auto">
-          {newsItems.map((news, i) => (
-            <div key={i} className="card-premium flex gap-6 items-start hover:shadow-xl transition-all duration-300">
-              {news.image && (
-                <div className="relative w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden">
-                  <Image src={news.image} alt={news.title} fill className="object-cover" />
+          {newsItems.map((news, i) => {
+            const card = (
+              <div className="card-premium flex gap-6 items-start hover:shadow-xl transition-all duration-300">
+                {news.image && (
+                  <div className="relative w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden">
+                    <Image src={news.image} alt={news.title} fill className="object-cover" />
+                  </div>
+                )}
+                <div className="flex-1">
+                  <div className="flex items-baseline justify-between mb-2">
+                    <h3 className="font-semibold text-lg text-foreground">{news.title}</h3>
+                    <span className="text-xs font-medium text-primary whitespace-nowrap ml-4">{news.date}</span>
+                  </div>
+                  <p className="text-muted-foreground leading-relaxed line-clamp-3">{news.description}</p>
+                  {news.id && <span className="mt-2 inline-block text-sm font-semibold text-primary">Read more &rarr;</span>}
                 </div>
-              )}
-              <div className="flex-1">
-                <div className="flex items-baseline justify-between mb-2">
-                  <h3 className="font-semibold text-lg text-foreground">{news.title}</h3>
-                  <span className="text-xs font-medium text-primary whitespace-nowrap ml-4">{news.date}</span>
-                </div>
-                <p className="text-muted-foreground leading-relaxed">{news.description}</p>
               </div>
-            </div>
-          ))}
+            )
+            return news.id ? (
+              <Link key={news.id} href={`/news/${news.id}`} className="block">
+                {card}
+              </Link>
+            ) : (
+              <div key={i}>{card}</div>
+            )
+          })}
         </div>
+        {liveNews && (
+          <div className="mt-8 text-center">
+            <Link href="/news" className="font-semibold text-primary hover:underline">
+              See all news &rarr;
+            </Link>
+          </div>
+        )}
       </section>
+
+      {/* Global Classroom (shows once photos are added to the global-classroom album) */}
+      {globalPhotos.length > 0 && (
+        <section className="section-padding bg-muted/40">
+          <div className="container-premium">
+            <div className="text-center mb-12">
+              <h2 className="text-primary mb-4">{c("global-title")}</h2>
+              <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">{c("global-text")}</p>
+            </div>
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+              {globalPhotos.map((url) => (
+                <div key={url} className="relative aspect-video overflow-hidden rounded-2xl shadow-lg">
+                  <Image src={url} alt="Global Classroom session" fill className="object-cover" sizes="(max-width: 768px) 50vw, 33vw" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Testimonials (shows once you add one with /testimonial) */}
+      {testimonials && (
+        <section className="section-padding container-premium">
+          <div className="text-center mb-12">
+            <h2 className="text-primary mb-4">{c("testimonials-title")}</h2>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">{c("testimonials-subtitle")}</p>
+          </div>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {testimonials.map((t) => (
+              <figure key={t.id} className="card-premium flex flex-col justify-between">
+                <blockquote className="text-muted-foreground leading-relaxed whitespace-pre-line">&ldquo;{t.quote}&rdquo;</blockquote>
+                <figcaption className="mt-4 font-semibold text-foreground">
+                  {t.name}
+                  {t.role && <span className="block text-sm font-normal text-primary">{t.role}</span>}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* School calendar (shows once you add a date with /event) */}
+      {events && (
+        <section className="section-padding bg-muted/40">
+          <div className="container-premium max-w-3xl">
+            <div className="text-center mb-12">
+              <h2 className="text-primary mb-4">{c("calendar-title")}</h2>
+              <p className="text-xl text-muted-foreground">{c("calendar-subtitle")}</p>
+            </div>
+            <ul className="grid gap-3">
+              {events.map((e) => (
+                <li key={e.id} className="card-premium flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                  <span className="font-semibold text-foreground">{e.title}</span>
+                  <span className="text-sm font-medium text-primary">{formatRange(e.starts_on, e.ends_on)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* Learning with Technology */}
       <section className="section-padding container-premium">
@@ -258,7 +349,7 @@ export default async function HomePage() {
       </section>
 
       {/* Map */}
-      <SchoolMap address1={c("address-1")} address2={c("address-2")} phone1={c("phone-1")} phone2={c("phone-2")} />
+      <SchoolMap address1={c("address-1")} address2={c("address-2")} phone1={c("phone-1")} phone2={c("phone-2")} hours1={c("hours-1")} hours2={c("hours-2")} />
 
       {/* Application CTA */}
       <section className="section-padding bg-muted/40">

@@ -75,3 +75,40 @@ export async function getScheduledTicker(): Promise<string | null> {
   )
   return rows && rows[0]?.message?.trim() ? rows[0].message : null
 }
+
+export async function getNewsItem(id: number) {
+  if (!Number.isInteger(id) || id < 1) return null
+  const rows = await rest<NewsItem[]>(
+    `site_news?select=id,title,body,image_url,posted_at&active=eq.true&id=eq.${id}&limit=1`,
+  )
+  return rows?.[0] ?? null
+}
+
+export type Testimonial = { id: number; name: string; role: string; quote: string }
+export async function getTestimonials(limit = 6) {
+  const rows = await rest<Testimonial[]>(
+    `site_testimonials?select=id,name,role,quote&active=eq.true&order=created_at.desc&limit=${limit}`,
+  )
+  return rows && rows.length > 0 ? rows : null
+}
+
+export type SchoolEvent = { id: number; title: string; starts_on: string; ends_on: string }
+export async function getEvents(limit = 8) {
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" })
+  const rows = await rest<SchoolEvent[]>(
+    `site_events?select=id,title,starts_on,ends_on&ends_on=gte.${today}&order=starts_on.asc&limit=${limit}`,
+  )
+  return rows && rows.length > 0 ? rows : null
+}
+
+// "2027-01-11" -> "Mon, 11 January 2027"
+export function formatDay(ymd: string) {
+  return new Date(`${ymd}T00:00:00Z`).toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  })
+}
+export const formatRange = (a: string, b: string) => (a === b ? formatDay(a) : `${formatDay(a)} - ${formatDay(b)}`)

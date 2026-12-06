@@ -22,6 +22,10 @@ export type ApplyContent = {
   phone2: string
   address1: string
   address2: string
+  hours1: string
+  hours2: string
+  stepsTitle: string
+  steps: { title: string; text: string }[]
 }
 
 export default function ApplyPageClient({ content }: { content: ApplyContent }) {
@@ -44,29 +48,32 @@ export default function ApplyPageClient({ content }: { content: ApplyContent }) 
     "JSS 2",
     "JSS 3",
     "SS 1",
-    "SS 2",
-    "SS 3",
   ]
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setStatus("sending")
-    try {
-      const response = await fetch("https://submit-form.com/HtcilwBDD", {
+    // The form goes to the school's form inbox AND to the admins on Telegram.
+    // The parent sees "success" if at least one of them received it, so an application is not lost.
+    const [form, notify] = await Promise.allSettled([
+      fetch("https://submit-form.com/HtcilwBDD", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(formData),
-      })
-      if (response.ok) {
-        setStatus("success")
-        setFormData(emptyForm)
-      } else {
-        setStatus("error")
-      }
-    } catch {
+      }),
+      fetch("/api/apply-notify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+        keepalive: true,
+      }),
+    ])
+    const formOk = form.status === "fulfilled" && form.value.ok
+    const notifyOk = notify.status === "fulfilled" && notify.value.ok
+    if (formOk || notifyOk) {
+      setStatus("success")
+      setFormData(emptyForm)
+    } else {
       setStatus("error")
     }
   }
@@ -101,7 +108,21 @@ export default function ApplyPageClient({ content }: { content: ApplyContent }) 
               <p className="text-lg text-muted-foreground leading-8 mb-6">
                 {content.text}
               </p>
-              <div className="card-premium bg-muted/50 border-primary/20">
+              <div className="card-premium">
+                <p className="text-lg font-semibold text-primary mb-4">{content.stepsTitle}</p>
+                <ol className="space-y-4">
+                  {content.steps.map((step, i) => (
+                    <li key={i} className="flex gap-4">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold">{i + 1}</span>
+                      <span>
+                        <span className="block font-semibold text-foreground">{step.title}</span>
+                        <span className="block text-muted-foreground">{step.text}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <div className="card-premium bg-muted/50 border-primary/20 mt-6">
                 <p className="text-lg font-semibold text-primary mb-3">{content.helpTitle}</p>
                 <p className="text-muted-foreground">
                   {content.helpText}
@@ -210,7 +231,7 @@ export default function ApplyPageClient({ content }: { content: ApplyContent }) 
         </div>
       </section>
 
-      <SchoolMap address1={content.address1} address2={content.address2} phone1={content.phone1} phone2={content.phone2} />
+      <SchoolMap address1={content.address1} address2={content.address2} phone1={content.phone1} phone2={content.phone2} hours1={content.hours1} hours2={content.hours2} />
     </div>
   )
 }

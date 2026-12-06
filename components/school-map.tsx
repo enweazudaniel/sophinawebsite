@@ -1,4 +1,4 @@
-import { MapPin, Phone, Navigation } from "lucide-react"
+import { MapPin, Phone, Navigation, Clock } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DEFAULTS, telHref } from "@/lib/content"
 
@@ -9,13 +9,15 @@ const LNG = 6.5603047
 const embedUrl = `https://maps.google.com/maps?q=${LAT},${LNG}&z=17&output=embed`
 const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${LAT},${LNG}`
 
-type SchoolMapProps = { address1?: string; address2?: string; phone1?: string; phone2?: string }
+type SchoolMapProps = { address1?: string; address2?: string; phone1?: string; phone2?: string; hours1?: string; hours2?: string }
 
 export function SchoolMap({
   address1 = DEFAULTS["address-1"],
   address2 = DEFAULTS["address-2"],
   phone1 = DEFAULTS["phone-1"],
   phone2 = DEFAULTS["phone-2"],
+  hours1 = DEFAULTS["hours-1"],
+  hours2 = DEFAULTS["hours-2"],
 }: SchoolMapProps) {
   return (
     <section className="section-padding container-premium">
@@ -43,6 +45,15 @@ export function SchoolMap({
               <a href={telHref(phone1)} className="hover:underline">{phone1}</a>
               <br />
               <a href={telHref(phone2)} className="hover:underline">{phone2}</a>
+            </p>
+          </div>
+          <div className="flex gap-3">
+            <Clock className="h-6 w-6 shrink-0 text-primary" />
+            <p className="text-muted-foreground leading-relaxed">
+              <span className="block font-semibold text-foreground">School Hours</span>
+              {hours1}
+              <br />
+              {hours2}
             </p>
           </div>
           <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="block">

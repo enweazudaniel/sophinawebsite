@@ -350,6 +350,59 @@ async function handle(msg: any) {
       return say(chat, rows.length ? `Removed ${rows.length} planned message(s).` : "I could not find that number.")
     }
 
+    case "/testimonial": {
+      const { title: who, body: quote } = parseNews(rest)
+      if (!who || !quote) return say(chat, "Write it like:  /testimonial Mrs. Okafor, Parent | The teachers really care about my child.")
+      const i = who.indexOf(",")
+      const name = (i === -1 ? who : who.slice(0, i)).trim()
+      const role = i === -1 ? "" : who.slice(i + 1).trim()
+      if (quote.length > 600) return say(chat, "That is too long. Please keep it under 600 letters.")
+      const [row] = await sb("site_testimonials", { method: "POST", body: JSON.stringify({ name, role, quote }) })
+      refreshSite()
+      return say(chat, `Testimonial added (number ${row.id}) from ${name}.\nTo remove: /deletetestimonial ${row.id}`)
+    }
+
+    case "/testimonials": {
+      const rows = await sb("site_testimonials?select=id,name,role,quote&active=eq.true&order=created_at.desc&limit=20")
+      if (!rows.length) return say(chat, "No testimonials yet. Add one with:\n/testimonial Mrs. Okafor, Parent | The teachers really care.")
+      return say(chat, rows.map((r: any) => `${r.id}. ${r.name}${r.role ? " (" + r.role + ")" : ""}\n   ${preview(r.quote)}`).join("\n"))
+    }
+
+    case "/deletetestimonial": {
+      const ids = nums(rest)
+      if (!ids.length) return say(chat, "Write the number, e.g.  /deletetestimonial 3  (see /testimonials)")
+      const rows = await sb(`site_testimonials?id=in.(${ids.join(",")})`, { method: "DELETE" })
+      refreshSite()
+      return say(chat, rows.length ? `Removed ${rows.length} testimonial(s).` : "I could not find that number.")
+    }
+
+    case "/event": {
+      const m = rest.match(/^(\d{4}-\d{2}-\d{2})(?:\s+(\d{4}-\d{2}-\d{2}))?\s*\|\s*([\s\S]+)$/)
+      const start = m?.[1]
+      const end = m?.[2] ?? start
+      if (!m || !start || !end || !isYmd(start) || !isYmd(end)) return say(chat, "Write it like:  /event 2027-01-11 | Second Term begins\nor with an end date:  /event 2027-02-15 2027-02-19 | Mid-term break\n(dates are year-month-day)")
+      if (end < start) return say(chat, "The end date must not be before the start date.")
+      const title = m[3].trim()
+      if (title.length > 150) return say(chat, "That title is too long. Please keep it under 150 letters.")
+      const [row] = await sb("site_events", { method: "POST", body: JSON.stringify({ title, starts_on: start, ends_on: end }) })
+      refreshSite()
+      return say(chat, `Date added (number ${row.id}): ${title}, ${start}${end !== start ? " to " + end : ""}.\nTo remove: /deleteevent ${row.id}`)
+    }
+
+    case "/events": {
+      const rows = await sb(`site_events?ends_on=gte.${todayLagos()}&select=id,title,starts_on,ends_on&order=starts_on.asc`)
+      if (!rows.length) return say(chat, "No upcoming dates. Add one with:\n/event 2027-01-11 | Second Term begins")
+      return say(chat, rows.map((r: any) => `${r.id}. ${r.starts_on}${r.ends_on !== r.starts_on ? " to " + r.ends_on : ""} - ${r.title}`).join("\n"))
+    }
+
+    case "/deleteevent": {
+      const ids = nums(rest)
+      if (!ids.length) return say(chat, "Write the number, e.g.  /deleteevent 3  (see /events)")
+      const rows = await sb(`site_events?id=in.(${ids.join(",")})`, { method: "DELETE" })
+      refreshSite()
+      return say(chat, rows.length ? `Removed ${rows.length} date(s).` : "I could not find that number.")
+    }
+
     case "/albums":
       return say(chat, "Album names (use the part before the dash):\n" + ALBUMS.map((a) => `${a.slug} - ${a.label}`).join("\n"))
 

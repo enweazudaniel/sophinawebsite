@@ -36,6 +36,10 @@ export default async function ApplyPage() {
         phone2: c("phone-2"),
         address1: c("address-1"),
         address2: c("address-2"),
+        hours1: c("hours-1"),
+        hours2: c("hours-2"),
+        stepsTitle: c("steps-title"),
+        steps: [1, 2, 3, 4].map((n) => ({ title: c(`step${n}-title`), text: c(`step${n}-text`) })),
       }}
     />
   )
