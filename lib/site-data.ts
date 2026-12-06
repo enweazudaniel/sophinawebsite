@@ -66,3 +66,12 @@ export async function getContent(): Promise<Content> {
     return v !== undefined && v.trim() !== "" ? v : (DEFAULTS[key] ?? "")
   }
 }
+
+// The scrolling message planned for today (Nigeria time), or null if nothing is scheduled.
+export async function getScheduledTicker(): Promise<string | null> {
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" })
+  const rows = await rest<{ message: string }[]>(
+    `site_ticker?select=message&starts_on=lte.${today}&ends_on=gte.${today}&order=starts_on.desc&limit=1`,
+  )
+  return rows && rows[0]?.message?.trim() ? rows[0].message : null
+}

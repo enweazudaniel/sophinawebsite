@@ -41,6 +41,11 @@ WEBSITE TEXT, LOGO, VIDEO, LINKS
 • /content home  – list everything on a page (home, about, our-school, apply, menu, seo, site)
 • /set welcome-title New heading  – change a text
 • /ticker New scrolling message  (or /ticker off to hide it)
+• Scheduled scrolling messages (change by themselves):
+    /tickerqueue 14 | Merry Christmas...  – shows for 14 days, starting after the last queued one
+    /tickerschedule 2026-12-20 2027-01-03 | Happy New Year...  – exact dates (year-month-day)
+    /tickerlist  – see what is planned, with numbers
+    /tickerdelete 3  – remove a planned message
 • /youtube https://youtu.be/xxxx  – change the welcome video
 • Change a picture: send ONE photo with caption #logo  (or #feature1-image, #mission-image ...)
 • Menu names and the CBT / E-Learning / Results buttons:  /content menu
@@ -201,6 +206,41 @@ function parseNews(caption: string) {
 
 const nums = (s: string) => s.split(/[\s,]+/).map((x) => Number(x)).filter((n) => Number.isInteger(n) && n > 0)
 
+// ---------- scheduled scrolling messages ----------
+const todayLagos = () => new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" })
+const addDays = (ymd: string, n: number) => {
+  const d = new Date(`${ymd}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+const isYmd = (x: string) => /^\d{4}-\d{2}-\d{2}$/.test(x) && !Number.isNaN(Date.parse(`${x}T00:00:00Z`))
+
+async function tickerQueue(chat: number, rest: string) {
+  const m = rest.match(/^(\d+)\s*\|\s*([\s\S]+)$/)
+  if (!m || Number(m[1]) < 1 || Number(m[1]) > 365) return say(chat, "Write it like:  /tickerqueue 14 | Merry Christmas from Sophina School\n(14 = number of days it will show)")
+  const days = Number(m[1])
+  const message = m[2].trim()
+  if (message.length > 400) return say(chat, "That is too long for the scrolling bar. Please keep it under 400 letters.")
+  const today = todayLagos()
+  const open = await sb(`site_ticker?ends_on=gte.${today}&select=ends_on&order=ends_on.desc&limit=1`)
+  const start = open[0] ? addDays(open[0].ends_on, 1) : today
+  const end = addDays(start, days - 1)
+  const [row] = await sb("site_ticker", { method: "POST", body: JSON.stringify({ message, starts_on: start, ends_on: end }) })
+  refreshSite()
+  return say(chat, `Planned (number ${row.id}): shows from ${start} to ${end}.\nTo remove: /tickerdelete ${row.id}`)
+}
+
+async function tickerSchedule(chat: number, rest: string) {
+  const m = rest.match(/^(\S+)\s+(\S+)\s*\|\s*([\s\S]+)$/)
+  if (!m || !isYmd(m[1]) || !isYmd(m[2])) return say(chat, "Write it like:  /tickerschedule 2026-12-20 2027-01-03 | Happy New Year from Sophina School\n(start date, end date, then the message)")
+  if (m[2] < m[1]) return say(chat, "The end date must not be before the start date.")
+  const message = m[3].trim()
+  if (message.length > 400) return say(chat, "That is too long for the scrolling bar. Please keep it under 400 letters.")
+  const [row] = await sb("site_ticker", { method: "POST", body: JSON.stringify({ message, starts_on: m[1], ends_on: m[2] }) })
+  refreshSite()
+  return say(chat, `Planned (number ${row.id}): shows from ${m[1]} to ${m[2]}.\nTo remove: /tickerdelete ${row.id}`)
+}
+
 async function handle(msg: any) {
   const chat = msg.chat.id as number
   const userId = String(msg.from?.id ?? "")
@@ -289,6 +329,26 @@ async function handle(msg: any) {
 
     case "/youtube":
       return setField(chat, "youtube", rest)
+
+    case "/tickerqueue":
+      return tickerQueue(chat, rest)
+
+    case "/tickerschedule":
+      return tickerSchedule(chat, rest)
+
+    case "/tickerlist": {
+      const rows = await sb(`site_ticker?ends_on=gte.${todayLagos()}&select=id,message,starts_on,ends_on&order=starts_on.asc`)
+      if (!rows.length) return say(chat, "No scheduled scrolling messages. The one set with /ticker is showing.")
+      return say(chat, rows.map((r: any) => `${r.id}. ${r.starts_on} to ${r.ends_on}\n   ${preview(r.message)}`).join("\n"))
+    }
+
+    case "/tickerdelete": {
+      const ids = nums(rest)
+      if (!ids.length) return say(chat, "Write the number, e.g.  /tickerdelete 3  (see /tickerlist)")
+      const rows = await sb(`site_ticker?id=in.(${ids.join(",")})`, { method: "DELETE" })
+      refreshSite()
+      return say(chat, rows.length ? `Removed ${rows.length} planned message(s).` : "I could not find that number.")
+    }
 
     case "/albums":
       return say(chat, "Album names (use the part before the dash):\n" + ALBUMS.map((a) => `${a.slug} - ${a.label}`).join("\n"))

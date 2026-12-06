@@ -5,7 +5,7 @@ import { ImageSlider } from "@/components/image-slider"
 import { ScrollingAnnouncement } from "@/components/scrolling-announcement"
 import { PenTool, BookOpen, Award } from "lucide-react"
 import { SchoolMap } from "@/components/school-map"
-import { getAlbums, getNews, getContent, formatPostDate } from "@/lib/site-data"
+import { getAlbums, getNews, getContent, getScheduledTicker, formatPostDate } from "@/lib/site-data"
 import { menuFrom } from "@/lib/content"
 
 // The page refreshes itself every minute, so news and photos posted by the Telegram bot appear quickly
@@ -55,7 +55,8 @@ const staticNews: { title: string; date: string; image?: string; description: st
 const portalIcons = [PenTool, BookOpen, Award]
 
 export default async function HomePage() {
-  const [liveNews, albums, c] = await Promise.all([getNews(6), getAlbums(), getContent()])
+  const [liveNews, albums, c, scheduledTicker] = await Promise.all([getNews(6), getAlbums(), getContent(), getScheduledTicker()])
+  const tickerText = scheduledTicker ?? c("ticker")
   const portals = menuFrom(c).portals.map((p, i) => ({ ...p, Icon: portalIcons[i] }))
   const newsItems = liveNews
     ? liveNews.map((n) => ({
@@ -71,7 +72,7 @@ export default async function HomePage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Scrolling Announcement */}
-      {c("ticker").trim().toLowerCase() !== "off" && <ScrollingAnnouncement text={c("ticker")} />}
+      {c("ticker").trim().toLowerCase() !== "off" && <ScrollingAnnouncement text={tickerText} />}
 
       {/* Hero Section */}
       <ImageSlider

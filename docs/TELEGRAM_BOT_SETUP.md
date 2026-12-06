@@ -59,3 +59,14 @@ In Supabase open **SQL Editor** > paste everything from `supabase/site_content.s
 Album `home-hero` is the big slideshow on the home page. Send pictures as **Photo**, not as File.
 A class with no photos is hidden on the website, and SS 1 - SS 3 appear as soon as you add their first photo.
 The website refreshes by itself within a minute.
+
+### Scheduled scrolling messages (one-time step, then everyday use)
+In Supabase SQL Editor run `supabase/site_ticker.sql` once.
+
+| You want to... | Send |
+|---|---|
+| Queue a message for some days (starts after the last queued one) | `/tickerqueue 14 | Merry Christmas from Sophina School` |
+| Plan a message for exact dates | `/tickerschedule 2026-12-20 2027-01-03 | Happy New Year` |
+| See / remove what is planned | `/tickerlist` then `/tickerdelete 3` |
+
+When no planned message is active, the website shows the one set with `/ticker`. `/ticker off` hides the bar completely.
