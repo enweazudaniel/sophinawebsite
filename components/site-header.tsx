@@ -6,7 +6,7 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Menu, X, BookOpen, PenTool, Award } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
-import { DEFAULT_MENU, type Menu as SiteMenu } from "@/lib/content"
+import { DEFAULTS, DEFAULT_MENU, type Menu as SiteMenu } from "@/lib/content"
 
 export function SiteHeader({ logo, menu }: { logo?: string; menu?: SiteMenu }) {
   const m = menu ?? DEFAULT_MENU
@@ -25,13 +25,14 @@ export function SiteHeader({ logo, menu }: { logo?: string; menu?: SiteMenu }) {
     <header className="sticky top-0 border-b border-border/50 bg-background/95 z-50 backdrop-blur shadow-sm">
       <div className="container mx-auto px-4 py-5 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
-          <Image
-            src={logo || "https://i.ibb.co/Kv2kM0c/photo-2023-08-07-14-24-24.jpg"}
-            alt="Sophina School Logo"
-            width={70}
-            height={70}
-            className="h-16 w-16"
-          />
+          {logo && logo !== DEFAULTS.logo ? (
+            <Image src={logo} alt="Sophina School Logo" width={70} height={70} className="h-16 w-16" />
+          ) : (
+            <>
+              <Image src="/logo-light.png" alt="Sophina School" width={196} height={64} priority className="h-12 w-auto xl:h-16 dark:hidden" />
+              <Image src="/logo-dark.png" alt="Sophina School" width={196} height={64} priority className="hidden h-12 w-auto xl:h-16 dark:block" />
+            </>
+          )}
         </Link>
 
         {/* Main Navigation - Desktop */}
