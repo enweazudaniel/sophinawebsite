@@ -23,20 +23,22 @@ export function SiteHeader({ logo, menu }: { logo?: string; menu?: SiteMenu }) {
 
   return (
     <header className="sticky top-0 border-b border-border/50 bg-background/95 z-50 backdrop-blur shadow-sm">
-      <div className="container mx-auto px-4 py-5 flex items-center justify-between">
+      <div className="container mx-auto px-4 py-5 min-[1440px]:py-3 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
           {logo && logo !== DEFAULTS.logo ? (
             <Image src={logo} alt="Sophina School Logo" width={70} height={70} className="h-16 w-16" />
           ) : (
             <>
-              <Image src="/logo-light.png" alt="Sophina School" width={196} height={64} priority className="h-12 w-auto xl:h-16 dark:hidden" />
-              <Image src="/logo-dark.png" alt="Sophina School" width={196} height={64} priority className="hidden h-12 w-auto xl:h-16 dark:block" />
+              <Image src="/logo-light-motto.png" alt="Sophina School: Where Every Child Shines" width={270} height={80} priority className="hidden h-20 w-auto min-[1440px]:block min-[1440px]:dark:hidden" />
+              <Image src="/logo-dark-motto.png" alt="Sophina School: Where Every Child Shines" width={270} height={80} priority className="hidden h-20 w-auto min-[1440px]:dark:block" />
+              <Image src="/logo-light.png" alt="Sophina School" width={196} height={64} priority className="h-12 w-auto min-[1440px]:hidden dark:hidden" />
+              <Image src="/logo-dark.png" alt="Sophina School" width={196} height={64} priority className="hidden h-12 w-auto dark:block min-[1440px]:dark:hidden" />
             </>
           )}
         </Link>
 
         {/* Main Navigation - Desktop */}
-        <nav className="hidden md:flex gap-8">
+        <nav className="hidden md:flex gap-6">
           {navItems.map((item) => (
             <Link key={item.href} href={item.href} className="text-muted-foreground hover:text-primary font-medium transition-colors duration-300 relative group">
               {item.label}
