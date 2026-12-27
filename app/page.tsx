@@ -5,6 +5,7 @@ import { ImageSlider } from "@/components/image-slider"
 import { ScrollingAnnouncement } from "@/components/scrolling-announcement"
 import { PenTool, BookOpen, Award } from "lucide-react"
 import { SchoolMap } from "@/components/school-map"
+import { YouTubeVideo } from "@/components/youtube-video"
 import { getAlbums, getNews, getContent, getScheduledTicker, getTestimonials, getEvents, formatPostDate, formatRange } from "@/lib/site-data"
 import { menuFrom } from "@/lib/content"
 
@@ -119,13 +120,7 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="aspect-video w-full rounded-2xl overflow-hidden bg-muted shadow-xl animate-scale-in">
-            <iframe
-              src={c("youtube")}
-              title="Welcome to Sophina School"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="w-full h-full"
-            />
+            <YouTubeVideo key={c("youtube")} src={c("youtube")} title="Welcome to Sophina School" />
           </div>
         </div>
       </section>
